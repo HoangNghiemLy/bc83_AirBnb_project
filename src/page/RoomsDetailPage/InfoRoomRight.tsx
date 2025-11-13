@@ -16,7 +16,7 @@ import { setIsModalOpen, setModalContent } from "../../store/slices/userSlice";
 
 import ModalPayment from "./ModalPayment";
 import ModalReBooking from "./ModalReBooking";
-import type { RootState } from "../../types/Comment";
+import type { RootState } from "../../store/store";
 import { useTranslation } from "react-i18next";
 
 export default function InfoRoomRight() {
@@ -38,8 +38,15 @@ export default function InfoRoomRight() {
     (state: RootState) => state.userSlice.loginData
   );
   const user = loginData?.user;
+  const { themeMode } = useSelector(
+    (state: RootState) => state.darkModeSlice
+  );
 
   const dispatch = useDispatch();
+
+  if (!infoRoom) {
+    return null;
+  }
 
   const isLogin = () => {
     if (!user) {
@@ -75,7 +82,7 @@ export default function InfoRoomRight() {
     bookingServices
       .createBooking(body)
       .then(() => {
-        const listIdBookingClone = [...listIdBooking, infoRoom.id];
+        const listIdBookingClone = [...listIdBookingSafe, infoRoom.id];
         localStorage.setItem(
           "LIST_ID_BOOKING",
           JSON.stringify(listIdBookingClone)
@@ -122,11 +129,22 @@ export default function InfoRoomRight() {
     dispatch(setTienTruocThue(tienNgay + 8));
   }, [tienNgay, dispatch]);
 
+  const isDarkMode = themeMode === "dark";
+  const listIdBookingSafe = listIdBooking ?? [];
+
+  if (!infoRoom) {
+    return null;
+  }
+
   return (
     <div className="basis-1/3 sticky top-0 w-full lg:h-80">
-      <div className="p-5 space-y-5 divide-y-2 border border-gray-300 rounded-lg shadow-lg bg-white">
+      <div
+        className={`p-5 space-y-5 divide-y-2 border rounded-lg shadow-lg ${
+          isDarkMode ? "border-gray-700 bg-gray-900 text-gray-100" : "border-gray-300 bg-white"
+        }`}
+      >
         <div className="space-y-3">
-          <div className="flex justify-between text-dark">
+          <div className={`flex justify-between ${isDarkMode ? "text-gray-100" : "text-dark"}`}>
             <div>
               <span className="font-bold">{infoRoom.giaTien}$</span> /{" "}
               {t("rooms.night")}
@@ -143,17 +161,29 @@ export default function InfoRoomRight() {
           </div>
 
           {/* Lịch */}
-          <div className="border-2 border-gray-300 rounded-lg">
-            <div className="flex items-center justify-between border border-gray-300">
+          <div
+            className={`border-2 rounded-lg ${
+              isDarkMode ? "border-gray-700" : "border-gray-300"
+            }`}
+          >
+            <div
+              className={`flex items-center justify-between border ${
+                isDarkMode ? "border-gray-700" : "border-gray-300"
+              }`}
+            >
               <div
-                className="p-3 cursor-pointer grow border-r-2 border-gray-300 text-dark"
+                className={`p-3 cursor-pointer grow border-r-2 ${
+                  isDarkMode ? "border-gray-700 text-gray-100" : "border-gray-300 text-dark"
+                }`}
                 onClick={() => dispatch(setIsModalCalendarOpen(true))}
               >
                 <h1 className="font-bold">{t("detailPage.checkIn")}</h1>
                 <p>{dayjs(ngayDen).format("DD/MM/YYYY")}</p>
               </div>
               <div
-                className="p-3 cursor-pointer grow text-dark"
+                className={`p-3 cursor-pointer grow ${
+                  isDarkMode ? "text-gray-100" : "text-dark"
+                }`}
                 onClick={() => dispatch(setIsModalCalendarOpen(true))}
               >
                 <h1 className="font-bold">{t("detailPage.checkOut")}</h1>
@@ -162,8 +192,16 @@ export default function InfoRoomRight() {
             </div>
 
             {/* Khách */}
-            <div className="p-3 border-t-2 border-gray-300">
-              <h1 className="font-bold text-center text-dark">
+            <div
+              className={`p-3 border-t-2 ${
+                isDarkMode ? "border-gray-700" : "border-gray-300"
+              }`}
+            >
+              <h1
+                className={`font-bold text-center ${
+                  isDarkMode ? "text-gray-100" : "text-dark"
+                }`}
+              >
                 {t("rooms.Guests")}
               </h1>
               <div className="flex justify-evenly items-center">
@@ -173,7 +211,7 @@ export default function InfoRoomRight() {
                 >
                   <div>–</div>
                 </button>
-                <p className="text-dark">{soLuongKhach}</p>
+                <p className={isDarkMode ? "text-gray-100" : "text-dark"}>{soLuongKhach}</p>
                 <button
                   className="w-9 h-9 font-bold hover:opacity-80 duration-300 text-white rounded-full bg-primary flex items-center justify-center"
                   onClick={() => handleSoKhachChange(1)}
@@ -185,20 +223,20 @@ export default function InfoRoomRight() {
           </div>
 
           {/* Giá */}
-          <div className="flex justify-between text-dark">
+          <div className={`flex justify-between ${isDarkMode ? "text-gray-100" : "text-dark"}`}>
             <p className="font-bold">
               ${infoRoom.giaTien} X {totalDay} {t("rooms.night")}
             </p>
             <p className="font-bold">$ {tienNgay}</p>
           </div>
-          <div className="flex justify-between text-dark border-dark">
+          <div className={`flex justify-between ${isDarkMode ? "text-gray-100" : "text-dark"}`}>
             <p className="font-bold">{t("detailPage.cleaning")}</p>
             <p className="font-bold">$ 8</p>
           </div>
         </div>
 
         <div className="space-y-5 py-3">
-          <div className="flex justify-between text-dark">
+          <div className={`flex justify-between ${isDarkMode ? "text-gray-100" : "text-dark"}`}>
             <p className="font-bold">{t("detailPage.total")}</p>
             <p className="font-bold">$ {tienTruocThue}</p>
           </div>

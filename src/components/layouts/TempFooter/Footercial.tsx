@@ -50,7 +50,6 @@ const Footer: React.FC = () => {
             <p className="uppercase text-xs mt-2 text-gray-500">
               {t("homepage.Footer.row1.customerServices")}
             </p>
-            <p className="font-semibold text-primary">0982919123</p>
 
             <div className="mt-6">
               <h3 className="font-semibold text-lg mb-3 text-primary">

@@ -134,8 +134,12 @@ export default function ModalUpHinh({ idUser }: ModalUpHinhProps) {
               if (onSuccess) setTimeout(() => onSuccess("ok"), 0);
             }}
           >
-            <button className="button-primary" type="button">
+            <button
+              className="button-primary flex items-center gap-2 px-4 py-2"
+              type="button"
+            >
               <PlusOutlined />
+              <span>{t("updateImage.button.update")}</span>
             </button>
           </Upload>
         </Form.Item>
